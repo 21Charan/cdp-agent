@@ -1,0 +1,84 @@
+CDP Response Automation Agent — Quick Start
+============================================
+
+STEP 1: Install dependencies
+-----------------------------
+  pip install -r requirements.txt
+
+STEP 2: Configure your API key
+--------------------------------
+  Copy .env.example to .env
+  Open .env and set:
+    OPENAI_API_KEY=sk-your-key-here
+
+STEP 3: Add your source documents
+-----------------------------------
+  Factual docs (sustainability reports, BEP disclosures, regulatory filings):
+    → Drop PDFs or Word files into:  data/source_docs/factual/
+
+  Rubric / guidance docs (CDP scoring guidance, essential criteria, prior-year responses):
+    → Drop PDFs or Word files into:  data/source_docs/rubric/
+
+STEP 4: Add your CDP Word template
+------------------------------------
+  → Copy your CDP questionnaire .docx into:  data/templates/
+
+STEP 5: Ingest documents into the vector store
+------------------------------------------------
+  python main.py ingest --factual
+  python main.py ingest --rubric
+
+STEP 6: (Optional) Preview the Question Manifest
+--------------------------------------------------
+  python main.py parse --template data/templates/YOUR_TEMPLATE.docx
+  This generates a .manifest.json you can inspect to verify all questions were found.
+
+STEP 7: Run the full pipeline
+--------------------------------
+  python main.py run --template data/templates/YOUR_TEMPLATE.docx --band leadership
+
+  Outputs appear in:  data/outputs/
+    CDP_FILLED_<timestamp>.docx   — filled submission-ready template
+    CDP_REVIEW_<timestamp>.xlsx   — review sheet with scores and citations
+
+TROUBLESHOOTING
+---------------
+  "No documents found" at ingest
+    → Check your files are in the right folder (factual/ or rubric/) and are .pdf or .docx
+    → Scanned-only PDFs with no text layer will produce empty chunks
+
+  "Not found: OPENAI_API_KEY"
+    → Make sure you copied .env.example to .env (not just edited .env.example)
+
+  "Index not found" when running
+    → Run the ingest step before running the pipeline
+
+  Low confidence scores across the board
+    → Add more source documents that directly address the CDP questions
+    → Ensure the scoring guidance / rubric documents are in data/source_docs/rubric/
+
+  Template write-back looks wrong
+    → Run: python main.py parse --template YOUR_TEMPLATE.docx
+    → Review the .manifest.json — check that question fields were detected correctly
+    → Some heavily customised CDP templates may need manual manifest edits
+
+DIRECTORY STRUCTURE
+--------------------
+  cdp_agent/
+  ├── main.py                  CLI entry point
+  ├── config.py                Configuration (reads from .env)
+  ├── requirements.txt
+  ├── .env                     Your API key (create from .env.example)
+  ├── ingestion/               PDF, Word, web loaders + chunker
+  ├── indexing/                FAISS vector store + OpenAI embeddings
+  ├── template/                CDP Word template parser + write-back engine
+  ├── generation/              Retriever + two-stage generator + confidence scorer
+  ├── review/                  Excel review sheet builder
+  ├── orchestrator/            LangGraph state machine
+  └── data/
+      ├── source_docs/
+      │   ├── factual/         Drop sustainability reports here
+      │   └── rubric/          Drop CDP guidance docs here
+      ├── templates/           Drop CDP Word template here
+      ├── indices/             Auto-generated FAISS index files
+      └── outputs/             Generated .docx and .xlsx files appear here

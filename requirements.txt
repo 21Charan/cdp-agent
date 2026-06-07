@@ -1,0 +1,29 @@
+# CDP Response Automation Agent — Dependencies
+# Install with: pip install -r requirements.txt
+
+# Core LLM / orchestration
+openai>=1.30.0
+langchain>=0.3.0
+langchain-openai>=0.2.0
+langgraph>=0.2.0
+
+# Vector store
+faiss-cpu>=1.8.0
+numpy>=1.26.0
+
+# Document ingestion
+pymupdf>=1.24.0          # PyMuPDF — PDF text extraction
+pdfplumber>=0.11.0       # PDF table extraction
+python-docx>=1.1.0       # Word document handling
+requests>=2.31.0
+beautifulsoup4>=4.12.0
+playwright>=1.44.0       # JS-rendered web pages (optional; run: playwright install chromium)
+
+# Output generation
+openpyxl>=3.1.0          # Excel review sheet
+
+# Utilities
+python-dotenv>=1.0.0
+tqdm>=4.66.0
+click>=8.1.0
+pydantic>=2.7.0

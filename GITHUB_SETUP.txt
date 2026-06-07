@@ -1,0 +1,121 @@
+CDP Agent — GitHub Setup & Office Laptop Deployment
+====================================================
+
+STEP 1: Create a GitHub repository
+------------------------------------
+1. Go to https://github.com and sign in
+2. Click "New repository"
+3. Name it:  cdp-agent  (or any name you prefer)
+4. Set visibility: Private (recommended — this is client work)
+5. Do NOT initialise with README, .gitignore, or licence (we have those)
+6. Click "Create repository"
+7. Copy the repository URL (looks like: https://github.com/YOUR_USERNAME/cdp-agent.git)
+
+
+STEP 2: Push the code from your current laptop
+-----------------------------------------------
+Open a terminal (Command Prompt or PowerShell) and navigate to this folder:
+
+    cd "C:\02_Claude\BEP Docutments\cdp_agent"
+
+Then run these commands one at a time:
+
+    git init
+    git add .
+    git commit -m "Initial CDP agent build"
+    git branch -M main
+    git remote add origin https://github.com/YOUR_USERNAME/cdp-agent.git
+    git push -u origin main
+
+Replace YOUR_USERNAME with your actual GitHub username.
+
+
+STEP 3: Clone on your office laptop
+-------------------------------------
+On your office laptop, open a terminal and run:
+
+    git clone https://github.com/YOUR_USERNAME/cdp-agent.git
+    cd cdp-agent
+
+
+STEP 4: Set up on the office laptop
+--------------------------------------
+1. Install Python 3.11+ if not already installed:
+       https://www.python.org/downloads/
+
+2. Install dependencies:
+       pip install -r requirements.txt
+
+3. Create your .env file:
+       Copy .env.example to .env
+       Open .env and set:
+           OPENAI_API_KEY=sk-your-key-here
+           DIRECTOR_PROMPT=<paste your directors' prompt here>
+
+4. Drop your source documents into the correct folders:
+
+    data/source_docs/guidance/
+      → CDP reporting guidance PDFs
+      → CDP scoring methodology PDFs
+      (These are the combined guidance + scoring docs you mentioned)
+
+    data/source_docs/prior_answers/
+      → Client's previous CDP assessment responses (.docx or .pdf)
+      → Any feedback letters from prior CDP submissions
+
+    data/source_docs/client_data/
+      → Sustainability reports (.pdf or .docx)
+      → GHG inventory data (.pdf or .docx)
+      → WebLinks.xlsx — your Excel file of web URLs
+        (Column header must be "URL" — one URL per row)
+
+    data/source_docs/company_profile/
+      → Annual reports
+      → BEP public disclosures
+      → Company fact sheets
+
+5. Drop your CDP questionnaire template into:
+       data/templates/
+
+
+STEP 5: Run the agent
+----------------------
+    # Ingest all source documents (run this whenever you add new files)
+    python main.py ingest
+
+    # (Optional) Preview what questions were detected in the template
+    python main.py parse --template "data/templates/YOUR_TEMPLATE.docx"
+
+    # Run the full pipeline
+    python main.py run --template "data/templates/YOUR_TEMPLATE.docx"
+
+    # Outputs will appear in data/outputs/:
+    #   CDP_FILLED_<timestamp>.docx  — filled submission-ready template
+    #   CDP_REVIEW_<timestamp>.xlsx  — review sheet with scores and citations
+
+
+UPDATING THE CODE (future changes)
+-------------------------------------
+When the code is updated, pull the latest version on your office laptop:
+
+    cd cdp-agent
+    git pull
+
+
+IMPORTANT: What IS and IS NOT in the repository
+--------------------------------------------------
+  IN the repo (committed to GitHub):
+    All Python source code
+    requirements.txt
+    .env.example
+    Folder structure placeholders (.gitkeep files)
+    This setup guide
+
+  NOT in the repo (.gitignore keeps these out):
+    .env (your API key — never commit this)
+    All files in data/source_docs/ (client documents — keep local)
+    All files in data/templates/ (CDP template — keep local)
+    All files in data/outputs/  (generated answers — keep local)
+    All files in data/indices/  (FAISS vector store — regenerated from source docs)
+
+  Your source documents, API keys, and outputs never leave your laptop.

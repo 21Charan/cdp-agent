@@ -1,0 +1,49 @@
+# ── Environment & secrets ────────────────────────────────
+.env
+*.env.local
+
+# ── Data files (never commit client data or outputs) ─────
+data/source_docs/guidance/*
+data/source_docs/prior_answers/*
+data/source_docs/client_data/*
+data/source_docs/company_profile/*
+data/templates/*
+data/indices/*
+data/outputs/*
+
+# Keep folder structure in the repo
+!data/source_docs/guidance/.gitkeep
+!data/source_docs/prior_answers/.gitkeep
+!data/source_docs/client_data/.gitkeep
+!data/source_docs/company_profile/.gitkeep
+!data/templates/.gitkeep
+!data/indices/.gitkeep
+!data/outputs/.gitkeep
+
+# ── Python ───────────────────────────────────────────────
+__pycache__/
+*.py[cod]
+*.pyo
+*.pyd
+.Python
+*.egg-info/
+dist/
+build/
+.eggs/
+
+# ── Virtual environments ─────────────────────────────────
+venv/
+.venv/
+env/
+.env/
+
+# ── OS clutter ───────────────────────────────────────────
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# ── Editor ───────────────────────────────────────────────
+.vscode/
+.idea/
+*.swp
+*.swo
